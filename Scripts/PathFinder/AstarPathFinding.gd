@@ -3,22 +3,16 @@ extends IPathFindingStrategy
 
 var dp = []
 
-# INF 상수 직접 선언
-const INF = 999999999
-
-var move_list : Array[Vector2i] = [
-	Vector2i(0, 1),
-	Vector2i(1, 0),
-	Vector2i(0, -1),
-	Vector2i(-1, 0)
-]
+# 새로운 상수 시스템 사용
+# 기존 INF 상수는 PathFindingConstants.INF로 대체됨
+# 기존 move_list는 PathFindingConstants.MOVE_DIRECTIONS로 대체됨
 
 func heuristic(a_pos : Vector2i, b_pos : Vector2i) -> int:
 	return abs(a_pos.x - b_pos.x) + abs(a_pos.y - b_pos.y)
 
 func init(max_x, max_y) -> void:
 	super.init(max_x, max_y)
-	set_array(dp, max_y, max_x, INF)
+	set_array(dp, max_y, max_x, PathFindingConstants.INF)
 
 
 func path_find(board_data : BoardData, start : Vector2i, end : Vector2i, is_delay : bool = false):
@@ -41,7 +35,7 @@ func path_find(board_data : BoardData, start : Vector2i, end : Vector2i, is_dela
 		if g > dp[pos.y][pos.x]: continue
 		board_data.visit(pos.x, pos.y)
 
-		for add in move_list:
+		for add in PathFindingConstants.MOVE_DIRECTIONS:
 			var next_pos = pos + add
 			if not board_data.can_visit(next_pos.x, next_pos.y): continue
 

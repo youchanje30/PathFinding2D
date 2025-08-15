@@ -1,11 +1,7 @@
 extends Node
 class_name InputController
-# BoardData와 동일한 상수 정의
-const TILE_EMPTY = 1
-const TILE_WALL = -1
-const TILE_PATH = 2
-const TILE_START_END = 3
-const TILE_ROUTE = 4
+# 새로운 상수 시스템 사용
+# 기존 TILE_* 상수들은 TileTypes.Tile enum으로 대체됨
 
 @export var tileMapLayer : TileMapLayer
 @export var state_controller : StateController
@@ -34,11 +30,11 @@ func _unhandled_input(event):
 func _handle_key_input(event):
 	match event.keycode:
 		KEY_1:
-			mode = 1
+			mode = InputModes.Mode.START_END
 		KEY_2:
-			mode = 2
+			mode = InputModes.Mode.WALL
 		KEY_3:
-			mode = 3
+			mode = InputModes.Mode.WEIGHT
 			weight_value = (weight_value + 1) % 9
 		#KEY_SPACE:
 			#_find_path()
@@ -47,21 +43,21 @@ func _apply_start_end(mouse_pos):
 	var pos = get_position(mouse_pos)
 	if pos in vertex_pos: return
 	vertex_pos.append(pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_START_END, 0)
+	EventBus.emit_signal("set_cell", pos.x, pos.y, TileTypes.Tile.START_END, 0)
 
 func _apply_weight(mouse_pos):
 	var pos = get_position(mouse_pos)
 	if pos in vertex_pos: _apply_delete(mouse_pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_EMPTY, weight_value) # 선택된 가중치로 땅 설치
+	EventBus.emit_signal("set_cell", pos.x, pos.y, TileTypes.Tile.EMPTY, weight_value) # 선택된 가중치로 땅 설치
 
 func _apply_wall(mouse_pos, is_create):
 	var pos = get_position(mouse_pos)
 	if is_create and pos in vertex_pos: _apply_delete(mouse_pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_WALL if is_create else TILE_EMPTY, 0)
+	EventBus.emit_signal("set_cell", pos.x, pos.y, TileTypes.Tile.WALL if is_create else TileTypes.Tile.EMPTY, 0)
 
 func _apply_delete(mouse_pos):
 	var pos = get_position(mouse_pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_EMPTY, 1)
+	EventBus.emit_signal("set_cell", pos.x, pos.y, TileTypes.Tile.EMPTY, PathFindingConstants.DEFAULT_CELL_COST)
 	while pos in vertex_pos: vertex_pos.erase(pos)
 
 func _find_path():

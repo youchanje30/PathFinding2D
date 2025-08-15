@@ -1,12 +1,8 @@
 extends Node
 class_name BoardData
 
-# BoardData와 동일한 상수 정의
-const TILE_EMPTY = 1
-const TILE_WALL = -1
-const TILE_PATH = 2
-const TILE_START_END = 3
-const TILE_ROUTE = 4
+# 새로운 상수 시스템 사용
+# 기존 TILE_* 상수들은 TileTypes.Tile enum으로 대체됨
 
 
 ## 판의 최대 가로 크기
@@ -69,7 +65,7 @@ func init_board(_max_x : int, _max_y : int):
 func reset_board():
 	for i in range(max_y):
 		for j in range(max_x):
-			board[i][j] = [false, TILE_EMPTY, 1] # 방문X, 빈 땅, 가중치 1
+			board[i][j] = [PathFindingConstants.DEFAULT_VISITED_STATE, TileTypes.Tile.EMPTY, PathFindingConstants.DEFAULT_CELL_COST] # 방문X, 빈 땅, 가중치 1
 
 ## 유효한 위치 인지 확인합니다.
 ## 유효할 경우 true, 유효하지 않을 경우 false를 반환합니다.
@@ -100,7 +96,7 @@ func remove_cell(x: int, y: int):
 	EventBus.emit_signal("cell_removed", x, y)
 
 func is_wall(x:int, y:int)->bool:
-	return board[y][x][1] == TILE_WALL
+	return board[y][x][1] == TileTypes.Tile.WALL
 
 ## 셀의 가중치만 변경
 func set_cost(x: int, y: int, cost: int):
@@ -110,18 +106,18 @@ func set_cost(x: int, y: int, cost: int):
 
 #region Path Finding Methods
 func can_visit(x : int, y : int) -> bool:
-	return is_valid_position(x, y) and not is_visited(x, y) and board[y][x][1] != TILE_WALL
+	return is_valid_position(x, y) and not is_visited(x, y) and board[y][x][1] != TileTypes.Tile.WALL
 
 func wakable(x : int, y : int) -> bool:
-	return is_valid_position(x, y) and board[y][x][1] != TILE_WALL
+	return is_valid_position(x, y) and board[y][x][1] != TileTypes.Tile.WALL
 
 func visit(x : int, y : int):
 	board[y][x][0] = true
-	EventBus.emit_signal("cell_changed", x, y, TILE_PATH)
+	EventBus.emit_signal("cell_changed", x, y, TileTypes.Tile.PATH)
 
 func disable_visit(x : int, y : int):
 	board[y][x][0] = false
-	EventBus.emit_signal("cell_changed", x, y, TILE_EMPTY if board[y][x][1] != TILE_START_END else TILE_START_END)
+	EventBus.emit_signal("cell_changed", x, y, TileTypes.Tile.EMPTY if board[y][x][1] != TileTypes.Tile.START_END else TileTypes.Tile.START_END)
 
 func get_cost(x : int, y : int) -> int:
 	return board[y][x][2]
@@ -136,7 +132,7 @@ func change_path_find_strategy(strategy : IPathFindingStrategy):
 
 func draw_path(path : Array[Vector2i]):
 	for cell in path:
-		EventBus.emit_signal("cell_changed", cell[0], cell[1], TILE_ROUTE)
+		EventBus.emit_signal("cell_changed", cell[0], cell[1], TileTypes.Tile.ROUTE)
 	EventBus.emit_signal("path_drawn", path)
 
 func _on_path_finding_finished(success : bool, path : Array[Vector2i]):

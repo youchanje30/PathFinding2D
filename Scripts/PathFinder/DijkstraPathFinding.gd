@@ -4,7 +4,8 @@ extends IPathFindingStrategy
 var dp = []
 
 # INF 상수 직접 선언
-const INF = 999999999
+# 새로운 상수 시스템 사용
+# 기존 INF 상수는 PathFindingConstants.INF로 대체됨
 
 var move_list : Array[Vector2i] = [
 	Vector2i(0, 1),
@@ -15,7 +16,7 @@ var move_list : Array[Vector2i] = [
 
 func init(max_x, max_y) -> void:
 	super.init(max_x, max_y)
-	set_array(dp, max_y, max_x, INF)
+	set_array(dp, max_y, max_x, PathFindingConstants.INF)
 
 
 func path_find(board_data : BoardData, start : Vector2i, end : Vector2i, is_delay : bool = false):

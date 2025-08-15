@@ -1,9 +1,9 @@
 class_name PathFindingTest
 extends Node
 
-const MAP_SIZE = 100
-const WALL_PERCENTAGE = 30  # 30% of the map will be walls
-const TOTAL_TESTS = 100
+# 새로운 상수 시스템 사용
+# 기존 상수들은 GameConfig에서 관리됨
+# TODO: GameConfig를 사용하도록 변경 예정
 
 @export var path_finding_manager : PathFindingManager
 @export var board_data : BoardData

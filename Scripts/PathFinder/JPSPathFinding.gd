@@ -2,7 +2,8 @@
 extends IPathFindingStrategy
 
 const NVec = -Vector2i.ONE
-const INF = 999999999
+# 새로운 상수 시스템 사용
+# 기존 INF 상수는 PathFindingConstants.INF로 대체됨
 var dp = []
 var closed = []
 var pq = PriorityQueue.new()
@@ -72,7 +73,7 @@ func findNeighbors(board : BoardData, x : int, y : int)->Array[Vector2i]:
 
 func init(max_x, max_y) -> void:
 	super.init(max_x, max_y)
-	set_array(dp, max_y, max_x, INF)
+	set_array(dp, max_y, max_x, PathFindingConstants.INF)
 	set_array(closed, max_y, max_x, false)
 	
 	pq = PriorityQueue.new()

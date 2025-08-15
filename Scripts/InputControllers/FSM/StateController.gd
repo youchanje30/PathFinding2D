@@ -6,19 +6,17 @@ class_name StateController
 @export var states : Array[IState] = []
 var current_state : IState = null
 
-const STATE_IDLE = 0
-const STATE_GENERATE = 1
-const STATE_REMOVE = 2
-const STATE_IN_PLAY = 3
+# 새로운 상수 시스템 사용
+# 기존 STATE_* 상수들은 GameStates.State enum으로 대체됨
 
 
 func _ready():
 	for s in states: s.init(self)
 	# IdleState를 기본 상태로 설정
-	change_state(STATE_IDLE)
+	change_state(GameStates.State.IDLE)
 
 func handle_input(event):
-	if not current_state: change_state(STATE_IDLE)
+	if not current_state: change_state(GameStates.State.IDLE)
 
 	current_state.update(event)
 
