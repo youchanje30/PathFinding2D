@@ -1,9 +1,14 @@
 class_name PathFindingTest
 extends Node
 
-const MAP_SIZE = 100
-const WALL_PERCENTAGE = 30  # 30% of the map will be walls
-const TOTAL_TESTS = 100
+# TestConstants import
+const TestConstants = preload("res://Scripts/Constants/TestConstants.gd")
+# BoardConstants import (셀 상태용)
+const BoardConstants = preload("res://Scripts/Constants/BoardConstants.gd")
+
+const MAP_SIZE = TestConstants.TEST_MAP_SIZE
+const WALL_PERCENTAGE = TestConstants.TEST_WALL_PERCENTAGE  # 30% of the map will be walls
+const TOTAL_TESTS = TestConstants.TEST_TOTAL_COUNT
 
 @export var path_finding_manager : PathFindingManager
 @export var board_data : BoardData
@@ -56,7 +61,7 @@ func clear_map():
 	# 모든 셀을 빈 셀로 초기화
 	for y in range(MAP_SIZE):
 		for x in range(MAP_SIZE):
-			board_data.set_cell(x, y, BoardData.TILE_EMPTY)
+			board_data.set_cell(x, y, BoardConstants.CellState.EMPTY)
 	# 방문 정보와 경로 초기화
 	EventBus.emit_signal("clear_visited_and_route")
 
@@ -76,8 +81,8 @@ func generate_test_points():
 	end_pos = Vector2i(MAP_SIZE - 10, MAP_SIZE - 10)
 	
 	# 시작점과 도착점을 보드에 표시
-	board_data.set_cell(start_pos.x, start_pos.y, BoardData.TILE_START_END)
-	board_data.set_cell(end_pos.x, end_pos.y, BoardData.TILE_START_END)
+	board_data.set_cell(start_pos.x, start_pos.y, BoardConstants.CellState.START_END)
+	board_data.set_cell(end_pos.x, end_pos.y, BoardConstants.CellState.START_END)
 
 func generate_random_walls():
 	var total_cells = MAP_SIZE * MAP_SIZE
@@ -88,7 +93,7 @@ func generate_random_walls():
 		var y = randi() % MAP_SIZE
 		# 시작점과 도착점에는 벽을 생성하지 않음
 		if Vector2i(x, y) != start_pos and Vector2i(x, y) != end_pos:
-			board_data.set_cell(x, y, BoardData.TILE_WALL)
+			board_data.set_cell(x, y, BoardConstants.CellState.WALL)
 
 func run_test():
 	test_next_algorithm()

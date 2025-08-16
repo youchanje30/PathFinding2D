@@ -1,15 +1,19 @@
 extends Node
 class_name StateController
 
+# InputConstants import
+const InputConstants = preload("res://Scripts/Constants/InputConstants.gd")
+
 @export var input : InputController
 
 @export var states : Array[IState] = []
 var current_state : IState = null
 
-const STATE_IDLE = 0
-const STATE_GENERATE = 1
-const STATE_REMOVE = 2
-const STATE_IN_PLAY = 3
+# 상태 상수들 (InputConstants.InputState 사용)
+const STATE_IDLE = InputConstants.InputState.IDLE
+const STATE_GENERATE = InputConstants.InputState.GENERATE
+const STATE_REMOVE = InputConstants.InputState.REMOVE
+const STATE_IN_PLAY = InputConstants.InputState.IN_PLAY
 
 
 func _ready():

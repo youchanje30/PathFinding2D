@@ -1,18 +1,16 @@
 extends Node
 class_name BoardData
 
-# BoardData와 동일한 상수 정의
-const TILE_EMPTY = 1
-const TILE_WALL = -1
-const TILE_PATH = 2
-const TILE_START_END = 3
-const TILE_ROUTE = 4
+# BoardConstants import
+const BoardConstants = preload("res://Scripts/Constants/BoardConstants.gd")
+
+# BoardConstants의 CellState enum 사용
 
 
 ## 판의 최대 가로 크기
-@export var max_x : int = 100
+@export var max_x : int = BoardConstants.DEFAULT_BOARD_WIDTH
 ## 판의 최대 세로 크기
-@export var max_y : int = 100
+@export var max_y : int = BoardConstants.DEFAULT_BOARD_HEIGHT
 
 ## 경로 탐색 전략
 @export var path_finding_strategy : IPathFindingStrategy
@@ -69,7 +67,7 @@ func init_board(_max_x : int, _max_y : int):
 func reset_board():
 	for i in range(max_y):
 		for j in range(max_x):
-			board[i][j] = [false, TILE_EMPTY, 1] # 방문X, 빈 땅, 가중치 1
+			board[i][j] = [false, BoardConstants.CellState.EMPTY, BoardConstants.DEFAULT_CELL_COST] # 방문X, 빈 땅, 가중치 1
 
 ## 유효한 위치 인지 확인합니다.
 ## 유효할 경우 true, 유효하지 않을 경우 false를 반환합니다.
@@ -86,7 +84,7 @@ func is_visited(x : int, y : int) -> bool:
 	return board[y][x][0]
 
 ## 셀의 상태와 가중치를 변경하고, 변경 신호를 발생시킵니다.
-func set_cell(x: int, y: int, state: int, cost: int = 1):
+func set_cell(x: int, y: int, state: int, cost: int = BoardConstants.DEFAULT_CELL_COST):
 	if not is_valid_position(x, y): return
 	board[y][x][1] = state
 	board[y][x][2] = cost
@@ -95,12 +93,12 @@ func set_cell(x: int, y: int, state: int, cost: int = 1):
 func remove_cell(x: int, y: int):
 	if not is_valid_position(x, y): return
 	board[y][x][0] = false
-	board[y][x][2] = 1
-	set_cell(x, y, TILE_EMPTY)
+	board[y][x][2] = BoardConstants.DEFAULT_CELL_COST
+	set_cell(x, y, BoardConstants.CellState.EMPTY)
 	EventBus.emit_signal("cell_removed", x, y)
 
 func is_wall(x:int, y:int)->bool:
-	return board[y][x][1] == TILE_WALL
+	return board[y][x][1] == BoardConstants.CellState.WALL
 
 ## 셀의 가중치만 변경
 func set_cost(x: int, y: int, cost: int):
@@ -110,18 +108,18 @@ func set_cost(x: int, y: int, cost: int):
 
 #region Path Finding Methods
 func can_visit(x : int, y : int) -> bool:
-	return is_valid_position(x, y) and not is_visited(x, y) and board[y][x][1] != TILE_WALL
+	return is_valid_position(x, y) and not is_visited(x, y) and board[y][x][1] != BoardConstants.CellState.WALL
 
 func wakable(x : int, y : int) -> bool:
-	return is_valid_position(x, y) and board[y][x][1] != TILE_WALL
+	return is_valid_position(x, y) and board[y][x][1] != BoardConstants.CellState.WALL
 
 func visit(x : int, y : int):
 	board[y][x][0] = true
-	EventBus.emit_signal("cell_changed", x, y, TILE_PATH)
+	EventBus.emit_signal("cell_changed", x, y, BoardConstants.CellState.PATH)
 
 func disable_visit(x : int, y : int):
 	board[y][x][0] = false
-	EventBus.emit_signal("cell_changed", x, y, TILE_EMPTY if board[y][x][1] != TILE_START_END else TILE_START_END)
+	EventBus.emit_signal("cell_changed", x, y, BoardConstants.CellState.EMPTY if board[y][x][1] != BoardConstants.CellState.START_END else BoardConstants.CellState.START_END)
 
 func get_cost(x : int, y : int) -> int:
 	return board[y][x][2]
@@ -136,7 +134,7 @@ func change_path_find_strategy(strategy : IPathFindingStrategy):
 
 func draw_path(path : Array[Vector2i]):
 	for cell in path:
-		EventBus.emit_signal("cell_changed", cell[0], cell[1], TILE_ROUTE)
+		EventBus.emit_signal("cell_changed", cell[0], cell[1], BoardConstants.CellState.ROUTE)
 	EventBus.emit_signal("path_drawn", path)
 
 func _on_path_finding_finished(success : bool, path : Array[Vector2i]):

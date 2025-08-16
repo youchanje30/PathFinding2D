@@ -1,24 +1,20 @@
 ## 1칸에 1을 소모하는 A* 최단경로 탐색 알고리즘
 extends IPathFindingStrategy
 
+# PathFindingConstants import
+const PathFindingConstants = preload("res://Scripts/Constants/PathFindingConstants.gd")
+
 var dp = []
 
-# INF 상수 직접 선언
-const INF = 999999999
-
-var move_list : Array[Vector2i] = [
-	Vector2i(0, 1),
-	Vector2i(1, 0),
-	Vector2i(0, -1),
-	Vector2i(-1, 0)
-]
+# PathFindingConstants의 이동 방향 사용
+var move_list : Array[Vector2i] = PathFindingConstants.MOVE_DIRECTIONS
 
 func heuristic(a_pos : Vector2i, b_pos : Vector2i) -> int:
 	return abs(a_pos.x - b_pos.x) + abs(a_pos.y - b_pos.y)
 
 func init(max_x, max_y) -> void:
 	super.init(max_x, max_y)
-	set_array(dp, max_y, max_x, INF)
+	set_array(dp, max_y, max_x, PathFindingConstants.INF)
 
 
 func path_find(board_data : BoardData, start : Vector2i, end : Vector2i, is_delay : bool = false):

@@ -1,17 +1,16 @@
 extends Node
 class_name InputController
-# BoardData와 동일한 상수 정의
-const TILE_EMPTY = 1
-const TILE_WALL = -1
-const TILE_PATH = 2
-const TILE_START_END = 3
-const TILE_ROUTE = 4
+
+# InputConstants import
+const InputConstants = preload("res://Scripts/Constants/InputConstants.gd")
+# BoardConstants import (셀 상태용)
+const BoardConstants = preload("res://Scripts/Constants/BoardConstants.gd")
 
 @export var tileMapLayer : TileMapLayer
 @export var state_controller : StateController
 
 var is_left_dragging := false
-var mode := 2 # 1: 시작/도착점, 2: 벽, 3: 가중치
+var mode := InputConstants.InputMode.WALL # 기본값: 벽 설정 모드
 var vertex_pos : Array[Vector2i] = []
 var weight_value := 1
 var can_fix := true # 수정 가능 여부
@@ -33,13 +32,13 @@ func _unhandled_input(event):
 
 func _handle_key_input(event):
 	match event.keycode:
-		KEY_1:
-			mode = 1
-		KEY_2:
-			mode = 2
-		KEY_3:
-			mode = 3
-			weight_value = (weight_value + 1) % 9
+		InputConstants.KeyBindings.MODE_START_END:
+			mode = InputConstants.InputMode.START_END
+		InputConstants.KeyBindings.MODE_WALL:
+			mode = InputConstants.InputMode.WALL
+		InputConstants.KeyBindings.MODE_WEIGHT:
+			mode = InputConstants.InputMode.WEIGHT
+			weight_value = (weight_value + 1) % BoardConstants.MAX_WEIGHT_VALUE
 		#KEY_SPACE:
 			#_find_path()
 
@@ -47,21 +46,21 @@ func _apply_start_end(mouse_pos):
 	var pos = get_position(mouse_pos)
 	if pos in vertex_pos: return
 	vertex_pos.append(pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_START_END, 0)
+	EventBus.emit_signal("set_cell", pos.x, pos.y, BoardConstants.CellState.START_END, 0)
 
 func _apply_weight(mouse_pos):
 	var pos = get_position(mouse_pos)
 	if pos in vertex_pos: _apply_delete(mouse_pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_EMPTY, weight_value) # 선택된 가중치로 땅 설치
+	EventBus.emit_signal("set_cell", pos.x, pos.y, BoardConstants.CellState.EMPTY, weight_value) # 선택된 가중치로 땅 설치
 
 func _apply_wall(mouse_pos, is_create):
 	var pos = get_position(mouse_pos)
 	if is_create and pos in vertex_pos: _apply_delete(mouse_pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_WALL if is_create else TILE_EMPTY, 0)
+	EventBus.emit_signal("set_cell", pos.x, pos.y, BoardConstants.CellState.WALL if is_create else BoardConstants.CellState.EMPTY, 0)
 
 func _apply_delete(mouse_pos):
 	var pos = get_position(mouse_pos)
-	EventBus.emit_signal("set_cell", pos.x, pos.y, TILE_EMPTY, 1)
+	EventBus.emit_signal("set_cell", pos.x, pos.y, BoardConstants.CellState.EMPTY, BoardConstants.DEFAULT_CELL_COST)
 	while pos in vertex_pos: vertex_pos.erase(pos)
 
 func _find_path():

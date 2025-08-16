@@ -1,16 +1,12 @@
 extends Node
 class_name TileController
 
-@export var tileMapLayer : TileMapLayer
-@export var max_x : int = 100
-@export var max_y : int = 100
+# BoardConstants import
+const BoardConstants = preload("res://Scripts/Constants/BoardConstants.gd")
 
-# BoardData와 동일한 상수 정의
-const TILE_EMPTY = 1
-const TILE_WALL = -1
-const TILE_PATH = 2
-const TILE_START_END = 3
-const TILE_ROUTE = 4
+@export var tileMapLayer : TileMapLayer
+@export var max_x : int = BoardConstants.DEFAULT_BOARD_WIDTH
+@export var max_y : int = BoardConstants.DEFAULT_BOARD_HEIGHT
 
 var visited_tiles : Array[Vector2i] = []
 var pending_cost_cells := {}
@@ -26,20 +22,20 @@ func _ready():
 
 func _on_cell_changed(x, y, value):
 	var tile_vector := Vector2i(0, 1)
-	if value == TILE_EMPTY:
+	if value == BoardConstants.CellState.EMPTY:
 		pending_cost_cells[Vector2i(x, y)] = true
 		EventBus.emit_signal("request_cell_cost", x, y)
 	else:
 		# 기존 로직 유지
 		match value:
-			TILE_WALL:
+			BoardConstants.CellState.WALL:
 				tile_vector = Vector2i(0, 0)
-			TILE_PATH:
+			BoardConstants.CellState.PATH:
 				tile_vector = Vector2i(2, 0)
 				visited_tiles.push_back(Vector2i(x, y))
-			TILE_ROUTE:
+			BoardConstants.CellState.ROUTE:
 				tile_vector = Vector2i(3, 0)
-			TILE_START_END:
+			BoardConstants.CellState.START_END:
 				tile_vector = Vector2i(4, 0)
 			_:
 				tile_vector = Vector2i(1, 1)
