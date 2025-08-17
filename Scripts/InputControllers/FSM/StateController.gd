@@ -21,6 +21,9 @@ func _ready():
 	# IdleState를 기본 상태로 설정
 	change_state(STATE_IDLE)
 
+func _process(delta):
+	pass # 쿨다운 시스템 제거
+
 func handle_input(event):
 	if not current_state: change_state(STATE_IDLE)
 

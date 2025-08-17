@@ -26,17 +26,17 @@ func jump(board : BoardData, x:int, y:int, px:int, py:int)->Vector2i:
 	var dx = x - px
 	var dy = y - py
 	
-	if not board.wakable(x, y): return NVec
+	if not board.walkable(x, y): return NVec
 	if Vector2i(x, y) == end: return Vector2i(x, y)
 	# board.visit(x, y)
 	
 	if dx != 0:
-		if (board.wakable(x, y-1) and not board.wakable(x - dx, y-1)) or\
-		(board.wakable(x, y+1) and not board.wakable(x - dx, y+1)):
+		if (board.walkable(x, y-1) and not board.walkable(x - dx, y-1)) or\
+		(board.walkable(x, y+1) and not board.walkable(x - dx, y+1)):
 			return Vector2i(x, y)
 	elif dy != 0:
-		if (board.wakable(x-1, y) and not board.wakable(x - 1, y-dy)) or\
-		(board.wakable(x+1, y) and not board.wakable(x + 1, y-dy)):
+		if (board.walkable(x-1, y) and not board.walkable(x - 1, y-dy)) or\
+		(board.walkable(x+1, y) and not board.walkable(x + 1, y-dy)):
 			return Vector2i(x, y)
 		
 		if await jump(board, x+1, y, x, y) != NVec or await jump(board, x-1, y, x, y) != NVec:
@@ -55,19 +55,19 @@ func findNeighbors(board : BoardData, x : int, y : int)->Array[Vector2i]:
 	if parent == NVec:
 		for move in move_list:
 			var pos = move + Vector2i(x, y)
-			#if not board.wakable(pos.x, pos.y): continue
+			#if not board.walkable(pos.x, pos.y): continue
 			neighbors.append(move + Vector2i(x, y))
 		return neighbors
 	var dx : int = (x - px) / max(abs(x-px), 1)
 	var dy : int = (y - py) / max(abs(y-py), 1)
 	if dx != 0:
-		if board.wakable(x, y-1): neighbors.append(Vector2i(x, y-1))
-		if board.wakable(x, y+1): neighbors.append(Vector2i(x, y+1))
-		if board.wakable(x + dx, y): neighbors.append(Vector2i(x + dx, y))
+		if board.walkable(x, y-1): neighbors.append(Vector2i(x, y-1))
+		if board.walkable(x, y+1): neighbors.append(Vector2i(x, y+1))
+		if board.walkable(x + dx, y): neighbors.append(Vector2i(x + dx, y))
 	else:
-		if board.wakable(x-1, y): neighbors.append(Vector2i(x-1, y))
-		if board.wakable(x+1, y): neighbors.append(Vector2i(x+1, y))
-		if board.wakable(x, y + dy): neighbors.append(Vector2i(x, y + dy))
+		if board.walkable(x-1, y): neighbors.append(Vector2i(x-1, y))
+		if board.walkable(x+1, y): neighbors.append(Vector2i(x+1, y))
+		if board.walkable(x, y + dy): neighbors.append(Vector2i(x, y + dy))
 	return neighbors
 
 func init(max_x, max_y) -> void:

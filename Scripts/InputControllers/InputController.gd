@@ -22,6 +22,9 @@ func _ready():
 	EventBus.connect("path_finding_started", Callable(self, "_on_path_finding_started"))
 	EventBus.connect("path_removed", Callable(self, "_on_path_removed"))
 
+func _process(delta):
+	pass # 쿨다운 시스템 제거
+
 func _unhandled_input(event):
 	# 입력 이벤트를 StateController에 위임
 	if state_controller:
@@ -39,8 +42,8 @@ func _handle_key_input(event):
 		InputConstants.KeyBindings.MODE_WEIGHT:
 			mode = InputConstants.InputMode.WEIGHT
 			weight_value = (weight_value + 1) % BoardConstants.MAX_WEIGHT_VALUE
-		#KEY_SPACE:
-			#_find_path()
+		# KEY_SPACE:
+		# 	_find_path()
 
 func _apply_start_end(mouse_pos):
 	var pos = get_position(mouse_pos)

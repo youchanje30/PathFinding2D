@@ -12,7 +12,6 @@ func update(event):
 
 	if event.keycode == KEY_SPACE and event.pressed:
 		controller.change_state(controller.STATE_IDLE)
-		
 
 func exit():
 	controller.find_path()

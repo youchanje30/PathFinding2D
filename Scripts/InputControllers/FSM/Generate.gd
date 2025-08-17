@@ -4,6 +4,7 @@ extends IState
 const MODE_START_END = 1
 const MODE_WALL = 2
 const MODE_WEIGHT = 3
+
 func enter(event):
 	# 좌클릭일 때만 해당 상태로 들어온다 (생성이기 때문에 오른클릭은 무시)
 	
@@ -47,4 +48,4 @@ func update(event):
 			controller.apply_weight(event.position)
 
 func exit():
-	return
+	pass
