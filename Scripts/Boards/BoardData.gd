@@ -14,6 +14,9 @@ const Cell = preload("res://Scripts/Boards/Cell.gd")
 ## 경로 탐색 전략
 @export var path_finding_strategy : IPathFindingStrategy
 
+## 현재 탐색중인 경로 탐색 전략
+var current_path_finding_strategy : IPathFindingStrategy
+
 ## 2D 배열로 Cell 객체들을 저장
 var board : Array[Array] = []
 
@@ -77,8 +80,9 @@ func is_valid_position(x : int, y : int) -> bool:
 	return x >= 0 and x < max_x and y >= 0 and y < max_y
 
 func _on_clear_visited_and_route():
-	if not path_finding_strategy: return
-	path_finding_strategy.stop_path_find()
+	if not current_path_finding_strategy: return
+	current_path_finding_strategy.stop_path_find()
+	# path_finding_strategy.stop_path_find()
 
 ## 방문한 위치인지 확인합니다
 ## 방문한 경우 true, 방문하지 않은 경우 false를 반환합니다
@@ -136,8 +140,9 @@ func get_cost(x : int, y : int) -> int:
 func path_find(start : Vector2, end : Vector2):
 	if not is_valid_position(start.x, start.y): return
 	board[start.y][start.x].visit()
-	path_finding_strategy.enable_path_find()
-	path_finding_strategy.path_find(self, start, end, is_delay)
+	current_path_finding_strategy = path_finding_strategy
+	current_path_finding_strategy.enable_path_find()
+	current_path_finding_strategy.path_find(self, start, end, is_delay)
 
 func change_path_find_strategy(strategy : IPathFindingStrategy):
 	path_finding_strategy = strategy

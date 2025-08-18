@@ -21,14 +21,11 @@ func heuristic(start : Vector2i, end : Vector2i) -> int:
 	return abs(start.x - end.x) + abs(start.y - end.y)
 
 func jump(board : BoardData, x:int, y:int, px:int, py:int)->Vector2i:
-	#await get_tree().create_timer(0.0001).timeout 
-	
 	var dx = x - px
 	var dy = y - py
 	
 	if not board.walkable(x, y): return NVec
 	if Vector2i(x, y) == end: return Vector2i(x, y)
-	# board.visit(x, y)
 	
 	if dx != 0:
 		if (board.walkable(x, y-1) and not board.walkable(x - dx, y-1)) or\
@@ -41,8 +38,6 @@ func jump(board : BoardData, x:int, y:int, px:int, py:int)->Vector2i:
 		
 		if await jump(board, x+1, y, x, y) != NVec or await jump(board, x-1, y, x, y) != NVec:
 			return Vector2i(x, y)
-	else:
-		print("Error")
 	
 	return await jump(board, x + dx, y + dy, x, y)
 
@@ -55,7 +50,6 @@ func findNeighbors(board : BoardData, x : int, y : int)->Array[Vector2i]:
 	if parent == NVec:
 		for move in move_list:
 			var pos = move + Vector2i(x, y)
-			#if not board.walkable(pos.x, pos.y): continue
 			neighbors.append(move + Vector2i(x, y))
 		return neighbors
 	var dx : int = (x - px) / max(abs(x-px), 1)
@@ -89,9 +83,11 @@ func path_find(board_data : BoardData, _start : Vector2i, _end : Vector2i, is_de
 
 	while not pq.empty() and not found:
 		var current = pq.top(); pq.pop();
-		
 		var pos = current[1]
+
 		if pos == end: found = true; break
+		if is_stop: return
+	
 		if current[0] - heuristic(pos, end) > dp[pos.y][pos.x]: continue
 		if closed[pos.y][pos.x]: continue
 		closed[pos.y][pos.x] = true
@@ -120,6 +116,7 @@ func path_find(board_data : BoardData, _start : Vector2i, _end : Vector2i, is_de
 			var f = ng + heuristic(jumpPoint, end)
 			pq.push([f, jumpPoint])
 	
+	if is_stop: return
 	if found: SetPath(board_data)
 	EventBus.emit_signal("path_finding_finished", found, path(start, end, found))
 
